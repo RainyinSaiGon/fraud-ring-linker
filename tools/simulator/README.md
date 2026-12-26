@@ -20,6 +20,7 @@ and `analyst` (to read the clusters back). Pass it as `--token` or in
 
 ```bash
 export LINKER_TOKEN=$(node ../dev-auth/dev-auth.mjs token --keys /tmp/linker-keys --sub simulator --roles ingest,analyst)
+npm run simulate -- --logins                      # include login history and report takeover flags
 npm run simulate                                  # defaults: seed 1, 200 customers, 8 rings
 npm run simulate -- --seed 3 --rings 12 --base-url http://localhost:8080
 npm run extra-ring-member -- --ring 0             # one more sign-up using ring 0's card and phone
@@ -60,8 +61,10 @@ Transfers and logins each come from their own random stream, so `accounts.jsonl`
 is the same with or without them, `transfers.jsonl` is the same with or without
 logins, and the results in `docs/ROADMAP.md` still hold. `run` sends the sign-ups
 first, then the transfers, and reports how many planted mules the service flagged
-and whether it flagged any hard legitimate case. It does not send logins yet,
-because the service does not accept them.
+and whether it flagged any hard legitimate case. Add `--logins` to send the login
+history in chronological batches of up to 500, report the planted takeovers detected and other accounts flagged, and save
+`takeovers` and `loginCases` alongside the run's ground truth. The default login
+scenario requires at least 23 customers and two households.
 
 `transfers.jsonl`, one transfer per line. Accounts starting with `ext_` are
 outside the bank:

@@ -50,6 +50,51 @@ describe("review queue", () => {
     expect(within(rows[1]!).getByText("Needs review")).toBeInTheDocument();
   });
 
+  it("pages through clusters and resets the offset on a new search or sort", async () => {
+    const user = userEvent.setup();
+    const page = Array.from({ length: 11 }, (_, i) => queueItem({ cluster_id: `c${i + 1}` }));
+    const { calls } = mockFetch({
+      "/api/v1/clusters?limit=11&offset=10": () => ({ body: [page[10]] }),
+      "/api/v1/clusters?limit=11&offset=0&sort=CONFIDENCE&q=org%3A9": () => ({ body: [] }),
+      "/api/v1/clusters?": () => ({ body: page }),
+      "/api/v1/takeovers?": () => ({ body: [] }),
+      "/api/v1/mules?": () => ({ body: [] }),
+      "/api/v1/merge-proposals?": () => ({ body: [] }),
+    });
+    render(<App />);
+    expect(await screen.findByText("c10")).toBeVisible();
+    expect(screen.queryByText("c11")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(await screen.findByText("c11")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
+    await user.selectOptions(screen.getByLabelText("Sort clusters"), "CONFIDENCE");
+    expect(await screen.findByText("Page 1")).toBeVisible();
+    await user.type(screen.getByRole("searchbox"), "org:9");
+    expect(await screen.findByText("No matching clusters.")).toBeVisible();
+    await user.click(screen.getByText("Show all clusters"));
+    expect(await screen.findByText("c1")).toBeVisible();
+    expect(calls.filter((call) => call.url.includes("takeovers"))).toHaveLength(1);
+  });
+
+  it("cancels an outstanding cluster request when switching queues", async () => {
+    const { fetchMock } = mockFetch({
+      "/api/v1/clusters?": () => ({ body: [queueItem()] }),
+      "/api/v1/takeovers?": () => ({ body: [] }),
+      "/api/v1/mules?": () => ({ body: [] }),
+      "/api/v1/merge-proposals?": () => ({ body: [] }),
+    });
+    fetchMock.mockImplementationOnce(() => new Promise(() => {}));
+    render(<App />);
+    const signal = fetchMock.mock.calls[0]![1]!.signal;
+    expect(signal?.aborted).toBe(false);
+    await userEvent.click(screen.getByRole("button", { name: "Mules" }));
+    expect(signal?.aborted).toBe(true);
+    expect(screen.queryByRole("searchbox")).toBeNull();
+    expect(screen.getByText("No possible mules waiting.")).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "All queues" }));
+    expect(await screen.findByText("c7")).toBeVisible();
+  });
+
   it("says so when there is nothing to review", async () => {
     mockFetch({ "/api/v1/clusters?": () => ({ body: [] }), "/api/v1/mules?": () => ({ body: [] }), "/api/v1/merge-proposals?": () => ({ body: [] }) });
     render(<App />);
@@ -95,6 +140,22 @@ describe("cluster page", () => {
     expect(screen.getByText("Same payment card, rarely shared")).toBeInTheDocument();
     expect(screen.getByText("same card")).toBeInTheDocument();
     expect(screen.getByTestId("reason")).toHaveTextContent("not reviewed yet");
+  });
+
+  it("limits long evidence lists and filters links without changing decision scope", async () => {
+    const accounts = Array.from({ length: 12 }, (_, i) => `acc_${i}`);
+    const links = accounts.slice(1).map((id) => ({
+      ...clusterDetail().links[0]!, account_a: accounts[0]!, account_b: id,
+    }));
+    mockFetch(routesFor(clusterDetail({ size: accounts.length, account_ids: accounts, links })));
+    window.location.hash = "#/clusters/c7";
+    render(<App />);
+    expect(await screen.findByText("10 of 11 links")).toBeVisible();
+    await userEvent.click(screen.getByText("Show more links"));
+    expect(screen.getByText("11 of 11 links")).toBeVisible();
+    await userEvent.selectOptions(screen.getByLabelText("Filter links by account"), "acc_5");
+    expect(screen.getAllByText("same card")).toHaveLength(1);
+    expect(screen.getByText("Applies to all 12 accounts in this cluster.")).toBeVisible();
   });
 
   it("decides as the signed-in analyst, with no name to type", async () => {

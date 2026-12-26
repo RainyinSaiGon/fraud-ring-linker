@@ -4,7 +4,17 @@ A browser page for fraud analysts: see which linked clusters need review, why
 their accounts are linked, and record a decision. React 19, TypeScript and
 Vite. It talks only to the service's REST API.
 
-## Run it
+## Synthetic demo
+
+After building the service jar and running `npm ci`, use `npm run demo` from
+this directory. The launcher starts an isolated H2 service on a free loopback
+port and seeds the simulator's sign-ups, transfers and logins. Visit
+<http://127.0.0.1:5173> and choose **Open demo queue**. Anyone with access to
+this development server can get a 30-minute demo analyst session. The demo
+uses fresh keys on each start. Stop it with Ctrl+C to discard the database.
+Normal development and production servers do not provide the demo endpoint.
+
+## Run with OpenID Connect
 
 ```bash
 # 1. A local identity provider (keep it running in its own terminal)
@@ -61,6 +71,13 @@ needs no CORS setup. Set `API_TARGET` to point it elsewhere.
 | `#/clusters/c12` | **Cluster:** members, each link's rule and shared signals in plain words, the recommended action and why, the decision form, the history, and each member's money movement: mule score, signals in plain words, and recent transfers on request |
 | `#/accounts/<id>` | **Account:** its own action and why, its takeover score and signals in plain words, recent logins (time, device, place, result) with each signal named next to the login that showed it, its contact details (masked; an analyst can show them, and the history records it), the takeover decision form, and the account's history. Account IDs on the cluster page link here |
 | `#/proposals/<id>` | **Merge proposal:** the accounts on each side, the new account and rule that link them, and Merge clusters / Keep apart |
+
+Choose **All queues** or focus on one type of review. Linked clusters have
+server-side search by cluster or member ID and pages of ten, sorted by size or
+confidence. The other three lists still show up to 100 results each. Returning
+from a case restores the filters until sign-out or a page reload. In a cluster
+with more than two members, filter links by account to trace its evidence.
+The decision still applies to the entire cluster.
 
 Design choices:
 - **Customer details stay masked.** The service masks every email and IP. On the

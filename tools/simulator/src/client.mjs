@@ -37,6 +37,7 @@ export function createClient(baseUrl, fetchImpl = fetch, token = undefined) {
 
   return {
     registerAccount: (account) => request("POST", "/api/v1/accounts", account),
+    recordLogins: (logins) => request("POST", "/api/v1/logins", { logins }),
     recordTransfers: (transfers) => request("POST", "/api/v1/transfers", { transfers }),
     reviewQueue: (limit = 500) => request("GET", `/api/v1/clusters?limit=${limit}`),
     cluster: (clusterId) => request("GET", `/api/v1/clusters/${encodeURIComponent(clusterId)}`),
@@ -55,25 +56,30 @@ function safeJson(text) {
   }
 }
 
-/** The most transfers the service takes in one request. */
-export const TRANSFER_BATCH = 500;
+/** The service accepts up to 500 events per request for both endpoints. */
+const EVENT_BATCH = 500;
+export const TRANSFER_BATCH = EVENT_BATCH;
 
-/**
- * Sends transfers in time order, in batches the service accepts, one batch at a time.
- *
- * @returns {{sent: number, flagged: string[]}} accounts flagged as likely mules, in the order they were flagged
- */
-export async function sendTransfers(client, transfers, { onProgress } = {}) {
-  const flagged = [];
+export function sendTransfers(client, transfers, options) {
+  return sendBatches(client.recordTransfers, transfers, options);
+}
+
+export function sendLogins(client, logins, options) {
+  return sendBatches(client.recordLogins, logins, options);
+}
+
+/** Keep events in time order. Report each newly flagged account only once. */
+async function sendBatches(record, events, { onProgress } = {}) {
+  const flagged = new Set();
   let sent = 0;
-  for (let start = 0; start < transfers.length; start += TRANSFER_BATCH) {
-    const batch = transfers.slice(start, start + TRANSFER_BATCH);
-    const response = await client.recordTransfers(batch);
-    flagged.push(...response.flagged_now);
+  while (sent < events.length) {
+    const batch = events.slice(sent, sent + EVENT_BATCH);
+    const response = await record(batch);
+    for (const id of response.flagged_now) flagged.add(id);
     sent += batch.length;
-    onProgress?.(sent, transfers.length);
+    onProgress?.(sent, events.length);
   }
-  return { sent, flagged };
+  return { sent, flagged: [...flagged] };
 }
 
 /**

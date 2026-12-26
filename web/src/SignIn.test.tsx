@@ -2,6 +2,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
+import { api } from "./api";
 import { currentSession, readToken, signIn, signOut } from "./auth";
 import { mockFetch, queueItem, testToken } from "./test/fakeApi";
 
@@ -104,6 +105,15 @@ describe("sign-in", () => {
     expect(screen.getByRole("heading", { name: "Sign in" })).toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(sessionStorage.getItem("linker.token")).toBeNull();
+  });
+
+  it("keeps a refreshed session when the previous token gets a late 401", async () => {
+    mockFetch({ "/api/v1/clusters?": () => ({ status: 401 }) });
+    const request = api.reviewQueue();
+    const refreshed = testToken({ jti: "new" });
+    signIn(refreshed);
+    await expect(request).rejects.toMatchObject({ status: 401, message: "Your session changed. Try again." });
+    expect(currentSession()?.token).toBe(refreshed);
   });
 
   it("goes back to sign-in, saying why, when the service refuses the token", async () => {

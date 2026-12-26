@@ -38,7 +38,7 @@ export function PasteToken() {
           {error}
         </p>
       )}
-      <button type="submit" className="button secondary" disabled={token.trim() === ""}>
+      <button type="submit" className="button primary" disabled={token.trim() === ""}>
         Sign in
       </button>
     </form>
