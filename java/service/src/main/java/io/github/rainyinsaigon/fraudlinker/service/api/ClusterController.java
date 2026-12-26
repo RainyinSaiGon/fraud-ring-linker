@@ -13,6 +13,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -45,8 +46,11 @@ public class ClusterController {
     /** The review queue: linked clusters that still need an analyst's decision. */
     @GetMapping
     public List<ApiModels.ClusterSummaryResponse> reviewQueue(
-            @RequestParam(defaultValue = "50") @Min(1) @Max(500) int limit) {
-        return clusters.reviewQueue(limit).stream()
+            @RequestParam(defaultValue = "50") @Min(1) @Max(500) int limit,
+            @RequestParam(defaultValue = "0") @Min(0) int offset,
+            @RequestParam(defaultValue = "") @Size(max = 128) String q,
+            @RequestParam(defaultValue = "SIZE") ClusterService.QueueOrder sort) {
+        return clusters.reviewQueue(limit, offset, q, sort).stream()
                 .map(item -> new ApiModels.ClusterSummaryResponse(item.clusterId(), item.size(), item.confidence(),
                         item.risk().action(), item.risk().reason()))
                 .toList();

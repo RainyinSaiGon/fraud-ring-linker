@@ -54,3 +54,27 @@ test("a cluster that does not exist shows a clear message", async ({ page }) => 
   await page.goto("/#/clusters/c999999999");
   await expect(page.getByRole("alert")).toHaveText("Cluster c999999999 not found.");
 });
+
+test("on mobile an analyst finds a member and returns to the same filtered queue", async ({ page, request }) => {
+  const run = `mobile${Date.now().toString(36)}`;
+  const clusterId = await seedRing(request, run, 3);
+  const member = `e2e_${run}_1`;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Linked clusters" }).click();
+  await page.getByLabel("Sort clusters").selectOption("CONFIDENCE");
+  const search = page.getByRole("searchbox");
+  await search.fill("no_matches_" + run);
+  await expect(page.getByText("No matching clusters.")).toBeVisible();
+  await search.fill(member);
+  const link = page.getByRole("link", { name: clusterId, exact: true });
+  await expect(link).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await link.click();
+  await page.getByLabel("Filter links by account").selectOption(member);
+  await expect(page.getByText("2 of 2 links")).toBeVisible();
+  await page.getByRole("link", { name: "← Review queue" }).click();
+  await expect(search).toHaveValue(member);
+  await expect(page.getByLabel("Sort clusters")).toHaveValue("CONFIDENCE");
+  await expect(link).toBeVisible();
+});

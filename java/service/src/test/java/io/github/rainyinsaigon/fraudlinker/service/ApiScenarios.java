@@ -182,6 +182,34 @@ abstract class ApiScenarios {
     }
 
     @Test
+    void pagesFilteredReviewClustersInStablePriorityOrder() {
+        String first = register(id("qa1"), null, id("a")).statusCode(201).extract().path("cluster_id");
+        register(id("qa2"), null, id("a")).statusCode(201);
+        String second = register(id("qb1"), null, id("b")).statusCode(201).extract().path("cluster_id");
+        register(id("qb2"), null, id("b")).statusCode(201);
+
+        given().queryParam("q", run).queryParam("limit", 1).get("/api/v1/clusters").then()
+                .statusCode(200).body("cluster_id", contains(first));
+        given().queryParam("q", run).queryParam("offset", 1).get("/api/v1/clusters").then()
+                .statusCode(200).body("cluster_id", contains(second));
+        given().queryParam("q", id("QB2")).queryParam("sort", "CONFIDENCE").get("/api/v1/clusters").then()
+                .statusCode(200).body("cluster_id", contains(second));
+        given().queryParam("q", second).get("/api/v1/clusters").then()
+                .statusCode(200).body("cluster_id", hasItem(second));
+
+        register(id("qb3"), null, id("b")).statusCode(201).body("cluster_id", equalTo(second));
+        given().queryParam("q", run).get("/api/v1/clusters").then().body("cluster_id", contains(second, first));
+        decide(second, "NOT_FRAUD").statusCode(201);
+        given().queryParam("q", run).queryParam("limit", 1).get("/api/v1/clusters").then()
+                .body("cluster_id", contains(first));
+        given().queryParam("q", run).queryParam("offset", 1).get("/api/v1/clusters").then()
+                .body("$", hasSize(0));
+        given().queryParam("offset", -1).get("/api/v1/clusters").then().statusCode(400);
+        given().queryParam("sort", "BAD").get("/api/v1/clusters").then().statusCode(400);
+        given().queryParam("q", "a".repeat(129)).get("/api/v1/clusters").then().statusCode(400);
+    }
+
+    @Test
     void newMembersAfterANotFraudReviewGoBackToReview() {
         String device = "dev_" + run;
         String card = "card_" + run;

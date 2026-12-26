@@ -32,12 +32,9 @@ export function TakeoverList({ reloadToken }: { reloadToken: number }) {
   }, [reloadToken]);
 
   return (
-    <section aria-labelledby="takeovers-heading" className="proposals">
+    <section aria-labelledby="takeovers-heading" className="queue-panel">
       <h2 id="takeovers-heading">Possible takeovers</h2>
-      <p className="muted">
-        Accounts whose logins look like someone other than the customer got in: a new device, a jump no one could
-        travel, a burst of failed logins. A flag asks for review; it never blocks anyone by itself.
-      </p>
+      <p className="muted">Review unusual logins, new devices and impossible travel before asking a customer to verify again.</p>
       {state.status === "loading" && <p role="status">Loading possible takeovers…</p>}
       {state.status === "error" && (
         <p role="alert" className="error">
@@ -64,15 +61,15 @@ export function TakeoverList({ reloadToken }: { reloadToken: number }) {
             <tbody>
               {state.takeovers.map((takeover) => (
                 <tr key={takeover.account_id}>
-                  <td className="nowrap">
+                  <td data-label="Account" className="nowrap">
                     <a href={`#/accounts/${encodeURIComponent(takeover.account_id)}`}
                        aria-label={`Review account ${takeover.account_id}`}>
                       <code>{takeover.account_id}</code>
                     </a>
                   </td>
-                  <td className="num">{percent(takeover.takeover_score)}</td>
-                  <td>{takeover.takeover_reasons.map((reason) => reason.description).join(", ")}</td>
-                  <td>{takeover.flagged_at ? dateTime(takeover.flagged_at) : "Just now"}</td>
+                  <td data-label="Takeover score" className="num">{percent(takeover.takeover_score)}</td>
+                  <td data-label="Signals">{takeover.takeover_reasons.map((reason) => reason.description).join(", ")}</td>
+                  <td data-label="Flagged">{takeover.flagged_at ? dateTime(takeover.flagged_at) : "Just now"}</td>
                 </tr>
               ))}
             </tbody>

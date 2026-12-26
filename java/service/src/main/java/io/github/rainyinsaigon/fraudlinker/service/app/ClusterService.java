@@ -16,10 +16,10 @@ import org.springframework.stereotype.Service;
 
 import java.time.Clock;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -82,31 +82,30 @@ public class ClusterService {
     public record QueueItem(String clusterId, int size, double confidence, RiskAssessment risk) {
     }
 
+    public enum QueueOrder { SIZE, CONFIDENCE }
+
     /**
-     * Clusters an analyst should look at: two or more accounts and a REVIEW
-     * action. Largest first, then oldest cluster number.
-     *
-     * <p>Checks every multi-account cluster's decisions one by one, which is fine
-     * at demo scale. A production queue would be maintained incrementally.
+     * Sort and search before looking up decisions under the engine lock. The
+     * stream stops when the page is full. Only REVIEW rows count toward the
+     * offset, so a cleared cluster never leaves a hole in the page.
      */
-    public List<QueueItem> reviewQueue(int limit) {
-        return engine.withLock(session -> {
-            LinkState state = session.state();
-            List<QueueItem> items = new ArrayList<>();
-            for (Cluster cluster : state.clusters().clusters()) {
-                List<String> members = cluster.accountIds();
-                if (members.size() < 2) {
-                    continue;
-                }
-                RiskAssessment assessment = risk.assess(session, members);
-                if (assessment.action() == RiskAction.REVIEW) {
-                    items.add(new QueueItem(cluster.clusterId(), members.size(), cluster.confidence(), assessment));
-                }
-            }
-            items.sort(Comparator.comparingInt(QueueItem::size).reversed()
-                    .thenComparingInt(item -> LinkState.clusterNumber(item.clusterId())));
-            return List.copyOf(items.subList(0, Math.min(limit, items.size())));
-        });
+    public List<QueueItem> reviewQueue(int limit, int offset, String query, QueueOrder order) {
+        String search = query.strip().toLowerCase(Locale.ROOT);
+        Comparator<Cluster> priority = switch (order) {
+            case SIZE -> Comparator.comparingInt(cluster -> cluster.accountIds().size());
+            case CONFIDENCE -> Comparator.comparingDouble(Cluster::confidence);
+        };
+        return engine.withLock(session -> session.state().clusters().clusters().stream()
+                .filter(cluster -> cluster.accountIds().size() >= 2)
+                .filter(cluster -> search.isEmpty() || cluster.clusterId().contains(search)
+                        || cluster.accountIds().stream().anyMatch(id -> id.toLowerCase(Locale.ROOT).contains(search)))
+                .sorted(priority.reversed().thenComparingInt(cluster -> LinkState.clusterNumber(cluster.clusterId())))
+                .map(cluster -> new QueueItem(cluster.clusterId(), cluster.accountIds().size(), cluster.confidence(),
+                        risk.assess(session, cluster.accountIds())))
+                .filter(item -> item.risk().action() == RiskAction.REVIEW)
+                .skip(offset)
+                .limit(limit)
+                .toList());
     }
 
     public record DecisionResult(AnalystDecision decision, RiskAssessment risk) {

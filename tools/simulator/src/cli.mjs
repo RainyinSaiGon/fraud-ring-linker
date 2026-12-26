@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Usage:
 //   node src/cli.mjs run   [--base-url URL] [--token JWT] [--seed N] [--customers N] [--households N]
-//                          [--office-workers N] [--rings N] [--mule-chains N] [--truth FILE]
+//                          [--office-workers N] [--rings N] [--mule-chains N] [--truth FILE] [--logins]
 //   node src/cli.mjs extra --truth FILE [--ring INDEX] [--base-url URL] [--token JWT]
 //   node src/cli.mjs export [--seed N] [--customers N] [--households N]
 //                           [--office-workers N] [--rings N] [--mule-chains N] [--out-dir DIR]
@@ -10,17 +10,18 @@
 // rings were recovered and mules were flagged.
 // `extra` sends one more sign-up reusing a planted ring's card and phone.
 // `export` writes a scenario to files (accounts, constraints, transfers, logins, ground truth) with no service.
-// `run` does not send logins yet: the service does not accept them.
+// Add --logins to include the scenario’s synthetic login history and takeover cases.
 // `run` and `extra` need a token with the ingest and analyst roles, from --token or the
 // LINKER_TOKEN environment variable; tools/dev-auth mints one for a local service.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { parseArgs } from "node:util";
-import { createClient, registerAll, sendTransfers } from "./client.mjs";
+import { createClient, registerAll, sendLogins, sendTransfers } from "./client.mjs";
 import { formatMuleSummary, formatSummary, summarize, summarizeMules } from "./report.mjs";
 import { writeScenario } from "./export.mjs";
 import { buildScenario, DEFAULTS, extraRingMember } from "./scenario.mjs";
+import { buildLogins } from "./logins.mjs";
 import { buildTransfers, TRANSFER_DEFAULTS } from "./transfers.mjs";
 
 const [command, ...rest] = process.argv.slice(2);
@@ -35,6 +36,7 @@ const { values } = parseArgs({
     "office-workers": { type: "string", default: String(DEFAULTS.officeWorkers) },
     rings: { type: "string", default: String(DEFAULTS.rings) },
     "mule-chains": { type: "string", default: String(TRANSFER_DEFAULTS.muleChains) },
+    logins: { type: "boolean" },
     truth: { type: "string", default: "out/truth.json" },
     ring: { type: "string", default: "0" },
     "run-id": { type: "string" },
@@ -75,6 +77,7 @@ async function run() {
     officeWorkers: Number(values["office-workers"]),
     rings: Number(values.rings),
   });
+  const access = values.logins ? buildLogins({ accounts, truth }) : null;
   console.log(`Sending ${accounts.length} sign-ups to ${values["base-url"]} (run ${runId})...`);
   const started = Date.now();
   const results = await registerAll(client, accounts, {
@@ -94,8 +97,18 @@ async function run() {
   });
   console.log(`\n${formatMuleSummary(summarizeMules(flagged, money))}`);
 
+  if (access) {
+    console.log(`Sending ${access.logins.length} logins...`);
+    const result = await sendLogins(client, access.logins);
+    const planted = new Set(access.takeovers.map((t) => t.account_id));
+    const found = result.flagged.filter((id) => planted.has(id)).length;
+    console.log(`Takeovers flagged:       ${found} of ${planted.size}`);
+    console.log(`Other accounts flagged:  ${result.flagged.length - found}`);
+  }
+
   mkdirSync(dirname(values.truth), { recursive: true });
-  writeFileSync(values.truth, JSON.stringify({ ...truth, muleChains: money.muleChains, transferCases: money.cases },
+  writeFileSync(values.truth, JSON.stringify({ ...truth, muleChains: money.muleChains, transferCases: money.cases,
+    ...(access && { takeovers: access.takeovers, loginCases: access.cases }) },
     null, 2));
   console.log(`\nGround truth written to ${values.truth}`);
 }

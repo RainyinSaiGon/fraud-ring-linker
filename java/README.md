@@ -130,7 +130,7 @@ validation).
 | `POST /api/v1/accounts` | Register a new account. Returns its cluster, confidence, **risk action**, and the IDs of any merge proposals it opened. 201, or 409 if the ID exists. |
 | `GET /api/v1/accounts/{id}` | The account (email and IP masked), its cluster, its own risk action (including takeover rules), and its mule and takeover scores and reasons. |
 | `POST /api/v1/accounts/{id}/reveal` | Analysts only. `{"reason":"..."}` (optional, up to 500 characters): the account's full email and sign-up IP. Records a `pii.revealed` audit event with who, when and the reason. |
-| `GET /api/v1/clusters?limit=` | Review queue: clusters with 2+ accounts still marked REVIEW, largest first. |
+| `GET /api/v1/clusters?limit=10&offset=0&sort=SIZE&q=c12` | Linked clusters with 2+ accounts still marked REVIEW. All parameters are optional. |
 | `GET /api/v1/clusters/{id}` | Members, risk action, latest decision, which pairs are linked by which rule and shared signals, and members' mule scores. |
 | `POST /api/v1/clusters/{id}/decisions` | Analyst decision: `{"outcome":"CONFIRMED_FRAUD"\|"NOT_FRAUD","note":"..."}`. Covers every current member. |
 | `GET /api/v1/clusters/{id}/decisions` | Decision history for the cluster's current members. |
@@ -148,6 +148,13 @@ validation).
 | `POST /api/v1/accounts/{id}/takeover-decisions` | `{"outcome":"CONFIRMED_TAKEOVER"\|"NOT_TAKEOVER","note":"..."}`. Covers this account only, never the rest of its cluster. |
 | `GET /api/v1/accounts/{id}/takeover-decisions?limit=` | The account's takeover decisions, newest first. |
 | `GET /api/v1/audit-events?account_id=&cluster_id=&limit=` | Audit trail, newest first. |
+
+The cluster queue matches `q` against any part of a cluster ID or member account
+ID, ignoring case (up to 128 characters). Sort by `SIZE` (default) or
+`CONFIDENCE`, highest first, with lower cluster numbers first for ties.
+`offset` skips that many matching review rows (default 0).
+`limit` is 1–500 (default 50). Each request reads the live queue, so decisions
+and new sign-ups can move cases between pages.
 
 Example:
 
@@ -250,5 +257,5 @@ a re-verified customer is recorded, and ends it.
 
 ### Not built yet
 
-- Pagination beyond `limit`.
+- Pagination beyond `limit` for endpoints other than the cluster queue.
 - Horizontal scaling. State is per instance, so run a single writer.

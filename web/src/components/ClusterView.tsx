@@ -15,6 +15,8 @@ type State = { status: "loading" } | { status: "error"; message: string } | { st
 
 /** One cluster: who is in it, what links them, the recommended action, and its history. */
 export function ClusterView({ clusterId }: { clusterId: string }) {
+  const [member, setMember] = useState("");
+  const [linkLimit, setLinkLimit] = useState(10);
   const [state, setState] = useState<State>({ status: "loading" });
 
   const load = useCallback(async () => {
@@ -54,6 +56,9 @@ export function ClusterView({ clusterId }: { clusterId: string }) {
   }
 
   const { cluster, decisions, audit } = state.data;
+  const links = member
+    ? cluster.links.filter((link) => link.account_a === member || link.account_b === member)
+    : cluster.links;
   return (
     <section aria-labelledby="cluster-heading">
       <a href="#/" className="back">
@@ -89,12 +94,28 @@ export function ClusterView({ clusterId }: { clusterId: string }) {
         <div className="stack">
           <div className="card">
             <h2>Why these accounts are linked</h2>
-            {cluster.links.length === 0 ? (
-              <p className="muted">This account is not linked to any other.</p>
+            {cluster.size > 2 && cluster.links.length > 0 && (
+              <div className="evidence-filter">
+                <select aria-label="Filter links by account" value={member} onChange={(event) => {
+                  setMember(event.target.value);
+                  setLinkLimit(10);
+                }}>
+                  <option value="">All accounts</option>
+                  {cluster.account_ids.map((id) => <option key={id} value={id}>{id}</option>)}
+                </select>
+                <span className="small muted" aria-live="polite">
+                  {Math.min(links.length, linkLimit)} of {links.length} {links.length === 1 ? "link" : "links"}
+                </span>
+              </div>
+            )}
+            {links.length === 0 ? (
+              <p className="muted">
+                {cluster.size === 1 ? "This account is not linked to any other." : "No pairwise evidence in the returned links."}
+              </p>
             ) : (
               <ul className="links">
-                {cluster.links.map((link) => (
-                  <li key={`${link.account_a}-${link.account_b}`}>
+                {links.slice(0, linkLimit).map((link) => (
+                  <li key={`${link.account_a}/${link.account_b}`}>
                     <div className="link-accounts">
                       <code>{link.account_a}</code> ↔ <code>{link.account_b}</code>
                       <span className="score">{percent(link.score)}</span>
@@ -110,6 +131,11 @@ export function ClusterView({ clusterId }: { clusterId: string }) {
                   </li>
                 ))}
               </ul>
+            )}
+            {links.length > linkLimit && (
+              <button className="button secondary" type="button" onClick={() => setLinkLimit(linkLimit + 10)}>
+                Show more links
+              </button>
             )}
             {cluster.links_truncated && (
               <p className="muted">Large cluster: only links between the first members are shown.</p>

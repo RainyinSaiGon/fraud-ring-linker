@@ -4,7 +4,7 @@ import { signOutEverywhere } from "./oidc";
 import { AccountView } from "./components/AccountView";
 import { ClusterView } from "./components/ClusterView";
 import { ProposalView } from "./components/ProposalView";
-import { ReviewQueue } from "./components/ReviewQueue";
+import { ReviewQueue, initialQueue } from "./components/ReviewQueue";
 import { SignIn } from "./components/SignIn";
 
 export type Route =
@@ -28,10 +28,15 @@ export function parseRoute(hash: string): Route {
 const ROLE_NAMES: Record<string, string> = { analyst: "Analyst", auditor: "Auditor", ingest: "Ingest" };
 
 export function App({ signInError }: { signInError?: string | null } = {}) {
+  const [queue, setQueue] = useState(initialQueue);
   const [hash, setHash] = useState(window.location.hash);
   const [session, setSession] = useState<Session | null>(() => currentSession());
 
-  useEffect(() => onSessionChange(() => setSession(currentSession())), []);
+  useEffect(() => onSessionChange(() => {
+    const next = currentSession();
+    if (!next) setQueue(initialQueue);
+    setSession(next);
+  }), []);
 
   // Sign out when the token expires, rather than on the next refused call.
   useEffect(() => {
@@ -54,9 +59,10 @@ export function App({ signInError }: { signInError?: string | null } = {}) {
     <>
       <header className="topbar">
         <a href="#/" className="brand">
+          <img src="/mark.svg" width="34" height="34" alt="" />
           Fraud ring review
         </a>
-        <span className="muted small">Synthetic data only</span>
+        <span className="synthetic">Synthetic data only</span>
         {session && (
           <span className="session small">
             Signed in as <strong>{session.name}</strong>
@@ -74,7 +80,7 @@ export function App({ signInError }: { signInError?: string | null } = {}) {
         {session && route.page === "cluster" && <ClusterView key={route.clusterId} clusterId={route.clusterId} />}
         {session && route.page === "account" && <AccountView key={route.accountId} accountId={route.accountId} />}
         {session && route.page === "proposal" && <ProposalView key={route.proposalId} proposalId={route.proposalId} />}
-        {session && route.page === "queue" && <ReviewQueue />}
+        {session && route.page === "queue" && <ReviewQueue filters={queue} onChange={setQueue} />}
       </main>
     </>
   );

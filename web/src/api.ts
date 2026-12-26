@@ -7,6 +7,8 @@ export type RiskAction = "ALLOW" | "REVIEW" | "STEP_UP" | "RESTRICT";
 export type Outcome = "CONFIRMED_FRAUD" | "NOT_FRAUD";
 export type TakeoverOutcome = "CONFIRMED_TAKEOVER" | "NOT_TAKEOVER";
 
+export type ClusterSort = "SIZE" | "CONFIDENCE";
+
 export interface ClusterSummary {
   cluster_id: string;
   size: number;
@@ -243,7 +245,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(0, "Can't reach the linking service. Check that it is running.");
   }
   if (response.status === 401) {
-    // The service refused the token (expired, revoked or from another issuer): sign in again.
+    // Never sign out a refreshed session or replay an analyst decision on its behalf.
+    const current = currentSession();
+    if (current && current.token !== session?.token) {
+      throw new ApiError(401, "Your session changed. Try again.");
+    }
     signOut("Your session has ended. Sign in again.");
     throw new ApiError(401, "Your session has ended. Sign in again.");
   }
@@ -278,7 +284,11 @@ const proposalPath = (proposalId: string) => `/api/v1/merge-proposals/${encodeUR
 const accountPath = (accountId: string) => `/api/v1/accounts/${encodeURIComponent(accountId)}`;
 
 export const api = {
-  reviewQueue: (limit = 100) => request<ClusterSummary[]>(`/api/v1/clusters?limit=${limit}`),
+  reviewQueue: (limit = 100, offset = 0, sort: ClusterSort = "SIZE", q = "", signal?: AbortSignal) => {
+    const params = new URLSearchParams({ limit: String(limit), offset: String(offset), sort });
+    if (q) params.set("q", q);
+    return request<ClusterSummary[]>(`/api/v1/clusters?${params}`, { signal });
+  },
   cluster: (clusterId: string) => request<ClusterDetail>(`/api/v1/clusters/${encodeURIComponent(clusterId)}`),
   decisions: (clusterId: string) =>
     request<Decision[]>(`/api/v1/clusters/${encodeURIComponent(clusterId)}/decisions`),

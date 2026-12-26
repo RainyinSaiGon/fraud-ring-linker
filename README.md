@@ -35,8 +35,29 @@ The reasoning, trade-offs and operating point are in
 |---|---|
 | [`java/engine/`](java/engine/) | Java 21 engine and CLI (Gradle). This is where new work happens. |
 | [`java/service/`](java/service/) | Spring Boot REST service: live linking, cluster explanations, analyst decisions, audit log. |
+| [`web/`](web/) | React analyst dashboard for cluster evidence, takeover and mule alerts, and merge proposals. |
+| [`tools/simulator/`](tools/simulator/) | Synthetic sign-ups, transfers and login histories for testing the service. |
 | [`go/`](go/) | The original Go implementation, kept as the reference. |
 | [`tools/parity/`](tools/parity/) | Synthetic data generator (Node) and a script that checks Go and Java give byte-identical output. |
+
+## Try the analyst dashboard
+
+With JDK 21 and Node 22 or newer, run these commands from the repository root.
+
+```bash
+(cd java && ./gradlew :service:bootJar)
+cd web
+npm ci
+npm run demo
+```
+
+Open <http://127.0.0.1:5173> and choose **Open demo queue**. Search for
+`demo_` to see matching clusters, sort by confidence, or choose **Takeovers**
+to inspect suspicious sign-ins. The demo starts a private in-memory H2 service,
+seeds synthetic events and offers an analyst session to anyone who can reach
+the demo server. Keep it local. Stop it with Ctrl+C to discard the demo data.
+
+For the regular OpenID Connect setup, see [web/README.md](web/README.md).
 
 ## Quick start (Java)
 

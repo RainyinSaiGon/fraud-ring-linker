@@ -32,11 +32,9 @@ export function ProposalList({ reloadToken }: { reloadToken: number }) {
   }, [reloadToken]);
 
   return (
-    <section aria-labelledby="proposals-heading" className="proposals">
+    <section aria-labelledby="proposals-heading" className="queue-panel">
       <h2 id="proposals-heading">Possible split rings</h2>
-      <p className="muted">
-        A new account linked strongly to two clusters. They stay apart until an analyst merges them.
-      </p>
+      <p className="muted">A new account links two clusters. Review the evidence before merging them.</p>
       {state.status === "loading" && <p role="status">Loading merge proposals…</p>}
       {state.status === "error" && (
         <p role="alert" className="error">
@@ -66,15 +64,15 @@ export function ProposalList({ reloadToken }: { reloadToken: number }) {
             <tbody>
               {state.proposals.map((proposal) => (
                 <tr key={proposal.proposal_id}>
-                  <td>
+                  <td data-label="Clusters">
                     {clusterName(proposal.current_cluster_a)} ↔ {clusterName(proposal.current_cluster_b)}
                   </td>
-                  <td className="num">{proposal.account_ids_a.length + proposal.account_ids_b.length}</td>
-                  <td>
-                    <code>{proposal.trigger_account_id}</code>: {ruleLabel(proposal.rule)} ({percent(proposal.score)})
+                  <td data-label="Accounts" className="num">{proposal.account_ids_a.length + proposal.account_ids_b.length}</td>
+                  <td data-label="Evidence">
+                    <span><code>{proposal.trigger_account_id}</code> · {ruleLabel(proposal.rule)} ({percent(proposal.score)})</span>
                   </td>
-                  <td>{dateTime(proposal.proposed_at)}</td>
-                  <td>
+                  <td data-label="Opened">{dateTime(proposal.proposed_at)}</td>
+                  <td data-label="Action">
                     <a
                       href={`#/proposals/${proposal.proposal_id}`}
                       aria-label={`Review merge of ${clusterName(proposal.current_cluster_a)} and ${clusterName(proposal.current_cluster_b)}`}

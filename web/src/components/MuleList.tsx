@@ -32,12 +32,9 @@ export function MuleList({ reloadToken }: { reloadToken: number }) {
   }, [reloadToken]);
 
   return (
-    <section aria-labelledby="mules-heading" className="proposals">
+    <section aria-labelledby="mules-heading" className="queue-panel">
       <h2 id="mules-heading">Possible mules</h2>
-      <p className="muted">
-        Accounts that receive from many unrelated payers or pass money straight on. A flag asks for review; it
-        never restricts anyone by itself.
-      </p>
+      <p className="muted">Look for unrelated payers and money moving straight out of an account.</p>
       {state.status === "loading" && <p role="status">Loading possible mules…</p>}
       {state.status === "error" && (
         <p role="alert" className="error">
@@ -63,20 +60,22 @@ export function MuleList({ reloadToken }: { reloadToken: number }) {
             <tbody>
               {state.mules.map((mule) => (
                 <tr key={mule.account_id}>
-                  <td className="nowrap">
+                  <td data-label="Account" className="nowrap">
                     <code>{mule.account_id}</code>
                   </td>
-                  <td className="num">{percent(mule.mule_score)}</td>
-                  <td>{mule.mule_reasons.map((reason) => reason.description).join(", ")}</td>
-                  <td>{mule.flagged_at ? dateTime(mule.flagged_at) : "Just now"}</td>
-                  <td>
-                    <a
-                      href={`#/clusters/${mule.cluster_id}`}
-                      aria-label={`Review ${mule.account_id} in cluster ${mule.cluster_id}`}
-                    >
-                      {mule.cluster_id}
-                    </a>
-                    {mule.cluster_size > 1 && <span className="muted small"> ({mule.cluster_size} accounts)</span>}
+                  <td data-label="Mule score" className="num">{percent(mule.mule_score)}</td>
+                  <td data-label="Signals">{mule.mule_reasons.map((reason) => reason.description).join(", ")}</td>
+                  <td data-label="Flagged">{mule.flagged_at ? dateTime(mule.flagged_at) : "Just now"}</td>
+                  <td data-label="Cluster">
+                    <span>
+                      <a
+                        href={`#/clusters/${mule.cluster_id}`}
+                        aria-label={`Review ${mule.account_id} in cluster ${mule.cluster_id}`}
+                      >
+                        {mule.cluster_id}
+                      </a>
+                      {mule.cluster_size > 1 && <span className="muted small"> ({mule.cluster_size} accounts)</span>}
+                    </span>
                   </td>
                 </tr>
               ))}

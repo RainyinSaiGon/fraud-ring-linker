@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { createClient, sendTransfers, TRANSFER_BATCH } from "../src/client.mjs";
+import { createClient, sendLogins, sendTransfers, TRANSFER_BATCH } from "../src/client.mjs";
 import { formatMuleSummary, summarizeMules } from "../src/report.mjs";
 
 function fakeFetch(handler) {
@@ -15,6 +15,18 @@ function fakeFetch(handler) {
 
 const transfer = (i) => ({ transfer_id: `t${i}`, from_account: "a", to_account: "b", amount_cents: 1,
   occurred_at: "2026-11-03T10:00:00Z" });
+
+describe("sendLogins", () => {
+  it("sends chronological batches and counts an account flagged across batches once", async () => {
+    const { fetchImpl, calls } = fakeFetch(() => ({ status: 201, body: { flagged_now: ["a"] } }));
+    const logins = Array.from({ length: 501 }, (_, i) => ({ login_id: String(i) }));
+    const result = await sendLogins(createClient("http://svc", fetchImpl), logins);
+    assert.deepEqual(result, { sent: 501, flagged: ["a"] });
+    assert.ok(calls.every((call) => call.url === "http://svc/api/v1/logins" && call.method === "POST"));
+    assert.deepEqual(calls.map((call) => call.body.logins.length), [500, 1]);
+    assert.deepEqual(calls.flatMap((call) => call.body.logins), logins);
+  });
+});
 
 describe("sendTransfers", () => {
   it("posts transfers in batches the service accepts, in order, and collects the flagged accounts", async () => {
