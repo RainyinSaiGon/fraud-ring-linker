@@ -1,39 +1,12 @@
-import { useEffect, useState } from "react";
-import { api, ApiError, type MergeProposal } from "../api";
+import { GitFork } from "lucide-react";
+import type { MergeProposal } from "../api";
+import type { QueueState } from "./useQueue";
 import { dateTime, percent, ruleLabel } from "../labels";
 
-type State =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; proposals: MergeProposal[] };
-
-/**
- * Open merge proposals: pairs of clusters that one new account linked strongly
- * to. Streaming never merges clusters by itself, so a ring whose members arrived
- * in an unlucky order waits here for an analyst.
- *
- * Loaded on its own, so a failure here never hides the cluster queue.
- */
-export function ProposalList({ reloadToken }: { reloadToken: number }) {
-  const [state, setState] = useState<State>({ status: "loading" });
-
-  useEffect(() => {
-    let current = true;
-    setState({ status: "loading" });
-    api.proposals("OPEN").then(
-      (proposals) => current && setState({ status: "ready", proposals }),
-      (error: unknown) =>
-        current &&
-        setState({ status: "error", message: error instanceof ApiError ? error.message : "Something went wrong." }),
-    );
-    return () => {
-      current = false;
-    };
-  }, [reloadToken]);
-
+export function ProposalList({ state }: { state: QueueState<MergeProposal> }) {
   return (
-    <section aria-labelledby="proposals-heading" className="queue-panel">
-      <h2 id="proposals-heading">Possible split rings</h2>
+    <section aria-labelledby="proposals-heading" className="queue-panel proposals">
+      <h2 id="proposals-heading"><GitFork />Possible split rings</h2>
       <p className="muted">A new account links two clusters. Review the evidence before merging them.</p>
       {state.status === "loading" && <p role="status">Loading merge proposals…</p>}
       {state.status === "error" && (
@@ -41,10 +14,10 @@ export function ProposalList({ reloadToken }: { reloadToken: number }) {
           Merge proposals could not be loaded: {state.message}
         </p>
       )}
-      {state.status === "ready" && state.proposals.length === 0 && (
+      {state.status === "ready" && state.rows.length === 0 && (
         <p className="empty">No merge proposals waiting.</p>
       )}
-      {state.status === "ready" && state.proposals.length > 0 && (
+      {state.status === "ready" && state.rows.length > 0 && (
         <div className="table-wrap">
           <table>
             <caption className="visually-hidden">Merge proposals waiting for a decision</caption>
@@ -62,7 +35,7 @@ export function ProposalList({ reloadToken }: { reloadToken: number }) {
               </tr>
             </thead>
             <tbody>
-              {state.proposals.map((proposal) => (
+              {state.rows.map((proposal) => (
                 <tr key={proposal.proposal_id}>
                   <td data-label="Clusters">
                     {clusterName(proposal.current_cluster_a)} ↔ {clusterName(proposal.current_cluster_b)}

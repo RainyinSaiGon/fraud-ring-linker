@@ -125,6 +125,19 @@ describe("account page", () => {
     expect(within(failed!).getAllByText("Unknown")).toHaveLength(2);
   });
 
+  it("filters the login history to flagged entries and restores all entries", async () => {
+    mockFetch(routesFor());
+    window.location.hash = "#/accounts/acc_1";
+    render(<App />);
+    const filter = await screen.findByRole("button", { name: "Flagged only (1)" });
+    const table = screen.getByRole("table", { name: "Recent logins of acc_1" });
+    await userEvent.click(filter);
+    expect(within(table).getAllByRole("row")).toHaveLength(2);
+    expect(within(table).getByText("dev_attacker")).toBeVisible();
+    await userEvent.click(filter);
+    expect(within(table).getAllByRole("row")).toHaveLength(4);
+  });
+
   it("says when there are no logins or signals yet", async () => {
     const quiet = accountDetail({ takeover_score: 0, takeover_flagged: false, takeover_reasons: [], risk_action: "ALLOW", reason: "Not linked to any other account." });
     mockFetch({ ...routesFor(quiet), "/api/v1/accounts/acc_1/logins": () => ({ body: [] }) });

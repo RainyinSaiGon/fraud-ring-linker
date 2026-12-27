@@ -1,0 +1,196 @@
+.case-nav, .card h2, .facts dt, .evidence-filter, .bridge, .bridge > * {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.case-nav { justify-content: space-between; margin-bottom: 16px }
+.case-nav .link-button { display: none }
+.case > .section-head { justify-content: flex-start }
+.case .reason { color: var(--muted); margin: 9px 0 23px; max-width: 84ch }
+.case .reason code { color: var(--tone) }
+.facts:not(.compact) {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.3fr;
+  padding: 19px 0;
+  border-block: 1px solid var(--line);
+  margin-bottom: 26px;
+}
+.facts:not(.compact) > div + div { border-left: 1px solid var(--line); padding-left: clamp(18px,4vw,64px) }
+.facts dt { font-size: .86rem; color: var(--muted); gap: 7px; margin-bottom: 6px }
+.facts dt svg, .card h2 svg, .score { color: var(--tone) }
+.facts dd { color: var(--text); font: 550 1.23rem/1.4 var(--display); letter-spacing: -.02em }
+.facts dd .small { font: 450 .86rem "Inter Variable",sans-serif; letter-spacing: normal }
+.facts.compact { display: grid; gap: 10px; margin: 19px 0 15px }
+.compact dd { font: .93rem var(--mono) }
+.compact dt { margin-bottom: 1px }
+
+.grid, .stack, .side, .pair { display: grid; gap: 20px; align-items: start; align-content: start; min-width: 0 }
+.grid { grid-template-columns: minmax(0,1.9fr) minmax(330px,1fr) }
+.stack, .side { grid-template-columns: minmax(0,1fr) }
+#case-actions { scroll-margin-top: 15px }
+.case.mules .movement { order: -1 }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: clamp(18px, 1.9vw, 28px);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+.card h2 { margin-bottom: 14px }
+.card h2 svg { width: 21px; height: 21px }
+.card p { font-size: .92rem }
+.card p.small { font-size: .85rem }
+.card p + p { margin-top: 7px }
+.card form .button { margin-top: 12px }
+form.card { background: linear-gradient(145deg,color-mix(in srgb,var(--tone) 6%,transparent),transparent 58%),var(--panel) }
+.card :is(ul,ol) { list-style: none; padding: 0; margin: 0 }
+.card .history { padding-left: 14px; margin: 20px 0 0 5px; border-left: 1px solid var(--rule) }
+.history li { font-size: .9rem; position: relative }
+.history li + li { margin-top: 18px }
+.history li::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: -18px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tone);
+  box-shadow: 0 0 0 4px var(--panel);
+}
+.when { display: block; font-size: .78rem; color: var(--muted); margin-bottom: 3px }
+.link-accounts { flex-wrap: wrap; gap: 8px }
+.link-accounts h2 { margin: 0 auto 0 0 }
+.link-accounts code { font-weight: 600; color: var(--text) }
+.link-accounts .score { margin-left: auto }
+.link-rule { color: var(--muted); font-size: .9rem; margin: 6px 0 }
+.card .chips, .card .accounts { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 12px }
+.chip, .accounts li { border-radius: 7px; padding: 5px 10px; background: var(--raised); max-width: 100% }
+.chip { font-size: .83rem; background: color-mix(in srgb,var(--tone) 8%,var(--panel)); color: var(--tone) }
+.accounts li { border: 1px solid var(--rule) }
+.accounts a { display: inline-block }
+.evidence-filter { justify-content: space-between; flex-wrap: wrap; margin: 17px 0 }
+.evidence-filter select { min-width: min(185px,100%) }
+.links > li, ul.mules > li { border-top: 1px solid var(--line); padding: 18px 0 }
+ul.mules > li:last-child { padding-bottom: 0 }
+ul.mules .link-button { margin-top: 12px }
+ul.mules p { margin-top: 9px }
+
+.network, .bridge {
+  position: relative;
+  margin-top: 20px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: radial-gradient(var(--line) 1px, transparent 1px) center/16px 16px,
+              radial-gradient(ellipse, color-mix(in srgb,var(--tone) 6%,transparent), transparent 75%),var(--input);
+}
+.map-hint, .weak-key { display: flex; align-items: center; flex-wrap: wrap; gap: 7px }
+.map-hint { justify-content: space-between }
+.weak-key::before { content: ""; width: 24px; border-bottom: 1px dashed var(--tone) }
+.network { height: 290px; margin-top: 12px }
+.network line { stroke: var(--tone); stroke-width: 1.5; transition: opacity .2s }
+.network button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  background: var(--panel);
+  border: 1px solid var(--tone);
+  color: var(--tone);
+  box-shadow: 0 0 0 5px color-mix(in srgb,var(--tone) 12%,transparent);
+}
+.network button:hover, .network [aria-pressed=true] {
+  background: var(--tone);
+  color: var(--panel);
+  box-shadow: 0 0 18px color-mix(in srgb,var(--tone) 50%,transparent);
+}
+.network code {
+  position: absolute;
+  top: 110%;
+  padding: 1px 6px;
+  font-size: .8rem;
+  color: var(--text);
+  background: var(--panel);
+  border-radius: 6px;
+  white-space: nowrap;
+  max-width: min(16vw, 150px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.network button:is(:focus-visible,[aria-pressed=true]) code { color: var(--tone) }
+.pair { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: stretch }
+.pair .accounts { display: grid; margin: 20px 0 }
+.pair li { padding: 10px 12px }
+.pair .accounts li:has(span) { border-color: var(--tone) }
+.bridge { margin: 0; padding: 40px 8%; grid-column: 1 / -1; justify-content: space-between; gap: 0 }
+.bridge::before { content: ""; position: absolute; inset: 50% 12% auto; border-bottom: 2px dashed var(--tone) }
+.bridge > * {
+  z-index: 1;
+  border-radius: 12px;
+  border: 1px solid var(--tone);
+  color: var(--tone);
+  font: 600 1.15rem var(--display);
+  padding: 14px;
+  background: var(--panel);
+}
+.bridge strong { color: var(--text); font-size: .94rem; border-color: var(--rule) }
+
+.card .login-tools { margin: 26px 0 14px }
+.login-tools h3 { margin: 0 }
+.login-tools .button { min-height: 34px; font-size: .8rem }
+.login-tools [aria-pressed=true] { background: var(--tone); color: var(--panel) }
+.transfers { margin-top: 14px; max-height: 490px; overflow: auto; border-radius: 10px; border: 1px solid var(--line) }
+.transfers table { font-size: .86rem; border-collapse: separate; border-spacing: 0 }
+.transfers :is(td,th) { padding: 12px 10px }
+.transfers :is([data-label="Result"], [data-label="Amount"]) { white-space: nowrap }
+@media (min-width: 921px) {
+  .transfers td[data-label="When"] { min-width: 103px }
+  .transfers td[data-label="Device"] { width: 25% }
+  .transfers td[data-label="Place"] { min-width: 72px; overflow-wrap: normal }
+}
+.transfers th { position: sticky; top: 0; border: 0 }
+.transfers .flagged-row { background: color-mix(in srgb, var(--tone) 5%, transparent) }
+.mark { color: var(--tone); display: block; font-size: .84rem }
+.positive { color: var(--ok) }
+.negative { color: var(--bad) }
+.outbound { color: var(--orange) }
+.case-error.card { max-width: 510px; margin: 9vh auto; padding: 52px 24px; text-align: center }
+.case-error .lucide { width: 44px; height: 44px; color: var(--tone) }
+.case-error h1 { margin: 18px 0 12px; font-size: 2rem }
+.case-error a { margin-top: 22px }
+
+@media (max-width: 1100px) {
+  .transfers :is(th,td) { padding: 10px 6px }
+  .grid { gap: 14px }
+}
+@media (max-width: 920px) {
+  .grid { grid-template-columns: minmax(0,1fr); gap: 20px }
+  .case-nav .link-button { display: inline-flex; gap: 5px; align-items: center }
+  .case .transfers td.unmarked { display: none }
+  .transfers tr { padding-inline: 13px }
+  .transfers tr:first-child { border-top: none }
+  .network code { max-width: 24vw }
+}
+@media (max-width: 620px) {
+  .facts:not(.compact) { grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; padding-block: 15px }
+  .facts:not(.compact) > div:last-child { grid-column: 1/-1; border: none; padding: 0 }
+  .facts dd { font-size: 1.06rem }
+  .facts dt { font-size: .79rem; margin-bottom: 3px }
+  .case .reason { font-size: .92rem; margin-bottom: 14px }
+  .case .section-head h1 { font-size: 1.64rem }
+  .case .link-accounts { font-size: .91rem }
+  .card { padding: 16px }
+  .case-nav :is(a,button) { font-size: .82rem }
+  .card h2 { font-size: 1.12rem }
+  .pair { grid-template-columns: minmax(0,1fr); gap: 12px }
+  .bridge { padding: 20px 10px }
+  .bridge > * { font-size: .83rem; padding: 9px; flex-direction: column; gap: 4px; max-width: 32% }
+  .bridge strong { font-size: .79rem }
+  .network { height: 315px }
+  .network code { font-size: .68rem; padding-inline: 2px; max-width: 22vw }
+  .network button { height: 34px; width: 34px }
+  .transfers tbody tr > td { grid-template-columns: 33% minmax(0,1fr); gap: 6px }
+}

@@ -308,7 +308,7 @@ export const api = {
     }),
   accountAudit: (accountId: string, limit = 20) =>
     request<AuditEvent[]>(`/api/v1/audit-events?account_id=${encodeURIComponent(accountId)}&limit=${limit}`),
-  takeovers: (limit = 100) => request<TakeoverSummary[]>(`/api/v1/takeovers?limit=${limit}`),
+  takeovers: (limit = 100, signal?: AbortSignal) => request<TakeoverSummary[]>(`/api/v1/takeovers?limit=${limit}`, { signal }),
   logins: (accountId: string, limit = 30) => request<Login[]>(`${accountPath(accountId)}/logins?limit=${limit}`),
   takeoverDecisions: (accountId: string) => request<TakeoverDecision[]>(`${accountPath(accountId)}/takeover-decisions`),
   decideTakeover: (accountId: string, outcome: TakeoverOutcome, note: string) =>
@@ -316,11 +316,11 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ outcome, note: note.trim() === "" ? null : note.trim() }),
     }),
-  mules: (limit = 100) => request<MuleSummary[]>(`/api/v1/mules?limit=${limit}`),
+  mules: (limit = 100, signal?: AbortSignal) => request<MuleSummary[]>(`/api/v1/mules?limit=${limit}`, { signal }),
   transfers: (accountId: string, limit = 20) =>
     request<Transfer[]>(`/api/v1/accounts/${encodeURIComponent(accountId)}/transfers?limit=${limit}`),
-  proposals: (status: ProposalStatus = "OPEN", limit = 100) =>
-    request<MergeProposal[]>(`/api/v1/merge-proposals?status=${status}&limit=${limit}`),
+  proposals: (status: ProposalStatus = "OPEN", limit = 100, signal?: AbortSignal) =>
+    request<MergeProposal[]>(`/api/v1/merge-proposals?status=${status}&limit=${limit}`, { signal }),
   proposal: (proposalId: string) => request<MergeProposal>(proposalPath(proposalId)),
   acceptProposal: (proposalId: string, note: string) =>
     request<MergeAcceptResult>(`${proposalPath(proposalId)}/accept`, { method: "POST", body: noteBody(note) }),

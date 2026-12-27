@@ -1,3 +1,6 @@
+import { LinkMap } from "./LinkMap";
+import { CaseError, CaseNav } from "./CaseHeader";
+import { UsersRound, Gauge, Gavel, Network, History } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, type AuditEvent, type ClusterDetail, type Decision } from "../api";
 import { dateTime, describeEvent, percent, ruleLabel, signalLabel } from "../labels";
@@ -44,26 +47,19 @@ export function ClusterView({ clusterId }: { clusterId: string }) {
   }, [load]);
 
   if (state.status === "loading") return <p role="status">Loading cluster {clusterId}…</p>;
-  if (state.status === "error") {
-    return (
-      <section>
-        <p role="alert" className="error">
-          {state.message}
-        </p>
-        <a href="#/">Back to the review queue</a>
-      </section>
-    );
-  }
+  if (state.status === "error") return <CaseError message={state.message} />;
 
   const { cluster, decisions, audit } = state.data;
+  function filterByAccount(id: string) {
+    setMember(id);
+    setLinkLimit(10);
+  }
   const links = member
     ? cluster.links.filter((link) => link.account_a === member || link.account_b === member)
     : cluster.links;
   return (
-    <section aria-labelledby="cluster-heading">
-      <a href="#/" className="back">
-        ← Review queue
-      </a>
+    <section className={cluster.size === 1 && cluster.mule_scores.length ? "case mules" : "case clusters"} aria-labelledby="cluster-heading">
+      <CaseNav />
       <div className="section-head">
         <h1 id="cluster-heading">Cluster {cluster.cluster_id}</h1>
         <RiskBadge action={cluster.risk_action} />
@@ -73,15 +69,15 @@ export function ClusterView({ clusterId }: { clusterId: string }) {
       </p>
       <dl className="facts">
         <div>
-          <dt>Accounts</dt>
+          <dt><UsersRound />Accounts</dt>
           <dd>{cluster.size}</dd>
         </div>
         <div>
-          <dt>Confidence</dt>
+          <dt><Gauge />Confidence</dt>
           <dd>{percent(cluster.confidence)}</dd>
         </div>
         <div>
-          <dt>Last decision</dt>
+          <dt><Gavel />Last decision</dt>
           <dd>
             {cluster.latest_decision
               ? `${cluster.latest_decision.outcome === "CONFIRMED_FRAUD" ? "Fraud" : "Not fraud"} by ${cluster.latest_decision.analyst}`
@@ -93,13 +89,11 @@ export function ClusterView({ clusterId }: { clusterId: string }) {
       <div className="grid">
         <div className="stack">
           <div className="card">
-            <h2>Why these accounts are linked</h2>
+            <h2><Network />Why these accounts are linked</h2>
+            <LinkMap cluster={cluster} member={member} onSelect={filterByAccount} />
             {cluster.size > 2 && cluster.links.length > 0 && (
               <div className="evidence-filter">
-                <select aria-label="Filter links by account" value={member} onChange={(event) => {
-                  setMember(event.target.value);
-                  setLinkLimit(10);
-                }}>
+                <select aria-label="Filter links by account" value={member} onChange={(event) => filterByAccount(event.target.value)}>
                   <option value="">All accounts</option>
                   {cluster.account_ids.map((id) => <option key={id} value={id}>{id}</option>)}
                 </select>
@@ -155,14 +149,14 @@ export function ClusterView({ clusterId }: { clusterId: string }) {
           <MoneyMovement scores={cluster.mule_scores} />
         </div>
 
-        <div className="side">
+        <div className="side" id="case-actions" tabIndex={-1}>
           <DecisionForm
             clusterId={cluster.cluster_id}
             accountCount={cluster.size}
             onDecided={() => void load()}
           />
           <div className="card">
-            <h2>History</h2>
+            <h2><History />History</h2>
             {decisions.length === 0 && audit.length === 0 ? (
               <p className="muted">No activity yet.</p>
             ) : (

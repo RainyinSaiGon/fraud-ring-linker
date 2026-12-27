@@ -1,0 +1,88 @@
+.welcome.app {
+  background: radial-gradient(ellipse at 74% 45%, #19241980, transparent 48%), #0b0d0e;
+  overflow: hidden;
+}
+.welcome.light { background: radial-gradient(ellipse at 72% 47%, #dcefc3, transparent 48%), var(--bg) }
+.welcome .bar-inner { min-height: 88px }
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44% 56%;
+  align-items: center;
+  min-height: calc(100svh - 90px);
+  padding: 50px 0 80px;
+}
+.eyebrow {
+  color: var(--lime);
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.entry-copy { grid-area: 1 / 1; z-index: 1; padding-left: 4% }
+.sign-in { margin-top: 25px; max-width: 490px }
+.sign-in h1 { font-size: clamp(3.8rem, 7.65vw, 7.55rem); line-height: .96; letter-spacing: -.079em; margin-left: -.045em }
+.sign-in h1 em { font-style: normal; color: var(--lime) }
+.sign-in > .muted, .lead { font-size: clamp(1rem, 1.38vw, 1.2rem); margin-block: 27px 32px; line-height: 1.65; color: var(--muted); max-width: 440px }
+.sign-in > .primary { font-size: 1rem; min-height: 55px; gap: 26px; padding: 12px 24px; border-radius: 12px }
+.sign-in .lucide { width: 21px; height: 21px }
+.sign-in .demo-note { font-size: .84rem; color: var(--muted); margin-top: 22px }
+.demo-note .lucide { width: 15px }
+.paste-token { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 24px }
+.paste-token h2 { font-size: 1.1rem; margin-bottom: 6px }
+.paste-token textarea { font-family: var(--mono); word-break: break-all }
+.paste-token button { margin-top: 14px }
+.ring-art {
+  pointer-events: none;
+  grid-area: 1 / 2;
+  position: relative;
+  width: 108%;
+  margin-left: -4%;
+  aspect-ratio: 720/650;
+  isolation: isolate;
+}
+.ring-art::before {
+  content: "";
+  position: absolute;
+  inset: -15%;
+  background: radial-gradient(#9bb78d40 .8px, transparent 1px) center / 24px 24px;
+  mask-image: radial-gradient(ellipse, #000 35%, transparent 70%);
+}
+.ring-art canvas,.orbits { width: 100%; position: absolute; inset: 0 }
+.ring-art canvas { filter: drop-shadow(0 0 20px #a8eb4433) }
+.light .ring-art canvas { filter: brightness(.61) saturate(1.4); mix-blend-mode: multiply }
+.orbits { stroke: #a9bb9e90; fill: none; stroke-width: 1 }
+.orbits path { stroke: var(--muted) }
+.pulse { fill: #bcff682b; stroke: var(--lime); transform-box: fill-box; transform-origin: center; animation: pulse 3s ease-in-out infinite }
+@keyframes pulse { 50% { transform: scale(1.32); opacity: .4 } }
+.ring-label {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: color-mix(in srgb, var(--panel) 89%, transparent);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  font: 500 clamp(.68rem, 1vw, .88rem) var(--mono);
+  padding: 10px 13px;
+  box-shadow: 0 6px 20px #0002;
+}
+.ring-label .lucide { color: var(--lime); width: 16px }
+.ring-label:nth-of-type(1) { left: 4%; top: 15%; transform: translateY(-50%) }
+.ring-label:nth-of-type(2) { right: 1%; top: 41.7%; transform: translateY(-50%) }
+.ring-label:nth-of-type(3) { right: 23%; top: 87%; transform: translateY(-50%) }
+@media(max-width: 760px) {
+  .welcome .bar-inner { min-height: 65px }
+  .entry { display: flex; flex-direction: column; min-height: auto; padding: 0 0 46px }
+  .entry-copy { padding-left: 0; width: min(100%, 460px) }
+  .ring-art { margin: -3% 0 0; width: min(100%, 420px, 44svh) }
+  .ring-label { font-size: .65rem; padding: 5px 7px; gap: 4px; border-radius: 6px }
+  .ring-label .lucide { width: 12px; height: 12px }
+  .eyebrow { font-size: .7rem }
+  .sign-in { margin-top: 15px }
+  .sign-in h1 { font-size: clamp(3.2rem, 14vw, 4.5rem) }
+  .lead, .sign-in > .muted { margin: 18px 0 22px }
+  .sign-in > .primary { width: 100%; justify-content: space-between }
+  .sign-in .demo-note { justify-content: center; margin-top: 12px }
+}

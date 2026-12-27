@@ -89,3 +89,15 @@ test("a reload forgets the token, which was only ever in memory", async ({ brows
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await context.close();
 });
+
+test("the sign-in theme switch works above the artwork and survives reload", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 940 } });
+  try {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Switch to light mode" }).click();
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Switch to dark mode" })).toBeVisible();
+  } finally {
+    await page.close();
+  }
+});

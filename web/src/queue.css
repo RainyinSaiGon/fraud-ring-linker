@@ -1,0 +1,207 @@
+.clusters { --tone: var(--lime) }
+.takeovers { --tone: var(--purple) }
+.mules { --tone: var(--orange) }
+.proposals { --tone: var(--blue) }
+
+.queue-actions, .cluster-tools, .row-status, .pagination, .queue-name, .queue-panel h2,
+.confidence, .cluster-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.queue-actions [aria-pressed="true"] {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--bg);
+}
+.queue-actions [aria-pressed="true"]:hover { color: var(--text) }
+.refresh[aria-busy="true"] svg { animation: turn 1.2s linear infinite }
+@keyframes turn { to { transform: rotate(360deg) } }
+
+.queue-switch {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 16px;
+  margin: 26px 0 30px;
+}
+.queue-switch button {
+  color: var(--text);
+  background: radial-gradient(ellipse at 100% 95%, color-mix(in srgb, var(--tone) 10%, transparent), transparent 75%), var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  text-align: left;
+  padding: 20px 22px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.queue-switch button:hover, .queue-switch button[aria-pressed="true"] {
+  border-color: var(--tone);
+  background-color: color-mix(in srgb, var(--tone) 6%, var(--panel));
+}
+.queue-switch button:hover .queue-art { transform: scale(1.08) rotate(-6deg) }
+.queue-art {
+  position: absolute;
+  color: var(--tone);
+  width: 41%;
+  right: 4%;
+  bottom: 3%;
+  z-index: -1;
+  transition: transform .35s ease-out;
+}
+.queue-name { font-size: .97rem; font-weight: 550; letter-spacing: -.015em }
+.queue-name svg, .queue-panel h2 svg { color: var(--tone) }
+.queue-number { display: block; margin-top: 22px; font: 600 3rem/1 var(--display); letter-spacing: -.065em }
+.queue-switch .tile-arrow { position: absolute; right: 16px; top: 17px; color: var(--muted) }
+.queue-switch button[aria-pressed=true] .tile-arrow { color: var(--tone) }
+
+.queue-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: 24px;
+  padding: 24px 0 0;
+  overflow: hidden;
+}
+.queue-panel > :is(h2,p,.empty,.cluster-tools) { margin: 0 24px 19px }
+.queue-panel > h2 { margin-bottom: 8px }
+.queue-panel h2 svg { width: 22px; height: 22px }
+.queue-panel > .muted { font-size: .92rem }
+.queue-panel .empty {
+  color: var(--muted);
+  text-align: center;
+  padding: 42px 8px;
+  border-top: 1px solid var(--line);
+}
+.queue-panel .empty::before {
+  content: "";
+  display: block;
+  margin: 0 auto 22px;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--tone);
+  box-shadow: 0 0 0 6px var(--panel),0 0 0 7px var(--tone),0 0 0 13px var(--panel),0 0 0 14px var(--line);
+  border-radius: 50%;
+}
+.empty .link-button { display: block; margin: 9px auto 0 }
+.cluster-tools h2 { margin-right: auto }
+.search,.sort { position: relative }
+.cluster-tools :is(input,select) {
+  height: 40px;
+  padding-left: 37px;
+  background: var(--panel);
+}
+.search { width: min(30%, 304px) }
+.sort { max-width: 100% }
+.search svg, .sort svg { position: absolute; top: 11px; left: 12px; color: var(--muted); pointer-events: none }
+.sort .lucide { transform: rotate(90deg) }
+.queue-panel th { padding-block: 12px; white-space: nowrap }
+.queue-panel td { padding-block: 16px }
+.queue-panel tr { position: relative }
+.queue-panel tbody tr:hover, .queue-panel tr:focus-within { background: color-mix(in srgb, var(--tone) 4%, var(--panel)) }
+.queue-panel a { font-weight: 600 }
+.queue-panel a::after { content: ""; position: absolute; inset: 0 }
+.queue-panel a code { font: 600 .95rem var(--mono) }
+.cluster-link { font: 600 .98rem var(--mono); color: var(--text); gap: 12px }
+.cluster-link .lucide {
+  width: 31px;
+  height: 31px;
+  padding: 7px;
+  border-radius: 9px;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 9%, transparent);
+}
+.confidence { white-space: nowrap; font: 500 .91rem var(--mono); color: var(--text); gap: 12px }
+.confidence > span {
+  width: 76px;
+  height: 14px;
+  background: var(--rule);
+  mask-image: repeating-linear-gradient(to right, black 0 4px, transparent 4px 6px);
+}
+.confidence i { height: 100%; display: block; background: var(--tone) }
+.queue-panel td[data-label="Reason"], .queue-panel td[data-label="Signals"] { color: var(--muted) }
+.queue-panel td[data-label="Flagged"] { color: var(--muted) }
+@media (min-width: 921px) {
+  .queue-panel td[data-label="Account"] { min-width: 15ch; width: 15% }
+  .queue-panel td[data-label="Flagged"] { min-width: 155px }
+  .queue-panel tr > :last-child { width: 19% }
+  .queue-panel.proposals tr > :last-child { width: 10% }
+  .queue-panel .num .confidence { justify-content: flex-end }
+}
+.row-status { justify-content: space-between; gap: 18px }
+.row-status .lucide { color: var(--muted) }
+.pagination { padding: 16px 23px; border-top: 1px solid var(--line); font-size: .87rem; color: var(--muted) }
+.pagination span { margin-right: auto }
+
+@media (max-width: 1100px) {
+  .queue-switch { gap: 10px }
+  .queue-switch button { padding: 16px }
+  .queue-switch .tile-arrow { display: none }
+  .queue-name { font-size: .91rem; gap: 6px }
+  .queue-number { font-size: 2.4rem }
+  .queue-panel :is(th,td) { padding-inline: 14px }
+  .queue-panel .confidence > span { width: 58px }
+  .queue-panel td[data-label="Account"] { min-width: 139px }
+}
+@media (max-width: 920px) {
+  .queue-switch { grid-template-columns: repeat(2, minmax(0,1fr)); margin: 22px 0 }
+  .queue-art { width: min(38%, 110px); bottom: 2%; right: 3% }
+  .queue-number { margin-top: 12px }
+  .cluster-tools { flex-wrap: wrap }
+  .cluster-tools h2 { flex-basis: 100%; margin-bottom: 6px }
+  .search { flex: 1 1 215px }
+  .sort { flex-grow: 1 }
+  .cluster-tools select { width: 100% }
+  .queue-panel thead, .transfers thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .queue-panel :is(table,tbody,tr), .transfers :is(table,tbody,tr) { display: block }
+  .queue-panel tr, .transfers tr { padding: 11px 18px; border-top: 1px solid var(--line) }
+  .queue-panel tbody tr > td, .transfers tbody tr > td {
+    display: grid;
+    grid-template-columns: 32% minmax(0, 1fr);
+    gap: 12px;
+    padding: 5px 0;
+    width: 100%;
+    border: 0;
+    text-align: left;
+    min-width: 0;
+    align-items: center;
+  }
+  .queue-panel td::before, .transfers td::before { content: attr(data-label); font-size: .8rem; color: var(--muted) }
+  .queue-panel .num { text-align: left }
+  .row-status svg { display: none }
+  .queue-panel.clusters tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    padding: 14px 20px;
+    gap: 8px;
+    position: relative;
+  }
+  .queue-panel.clusters tbody tr td { display: flex; padding: 0; gap: 6px }
+  .clusters tbody tr td:nth-child(5) { grid-area: 1 / 2; justify-content: end }
+  .clusters tbody tr td:nth-child(4) { grid-column: 1/-1; font-size: .87rem }
+  .clusters tbody tr td:not(:nth-child(2))::before { display: none }
+  .clusters tbody tr td:nth-child(2) { flex-direction: row-reverse; justify-content: start }
+  .clusters tbody tr td:nth-child(3) { justify-content: end }
+}
+@media (max-width: 580px) {
+  .queue .section-head h1 { font-size: clamp(1.4rem, 6.4vw, 1.85rem) }
+  .queue-actions { gap: 6px }
+  .queue-actions .button { min-height: 36px; padding-inline: 9px; font-size: .78rem; gap: 5px }
+  .queue-actions .refresh span, .queue-actions [aria-pressed] svg { display: none }
+  .queue-switch button { padding: 13px 11px }
+  .queue-name { font-size: .8rem }
+  .queue-name .lucide { width: 15px }
+  .queue-number { font-size: 2.05rem; margin-top: 18px }
+  .queue-art { width: 40%; right: 2%; bottom: 1% }
+  .queue-panel { padding-top: 17px }
+  .queue-panel > :is(h2, p, .empty, .cluster-tools) { margin-inline: 16px }
+  .queue-panel .cluster-tools :is(input,select) { font-size: .94rem }
+  .pagination { padding: 14px; gap: 7px }
+  .pagination .button { padding: 8px; font-size: .82rem }
+}
