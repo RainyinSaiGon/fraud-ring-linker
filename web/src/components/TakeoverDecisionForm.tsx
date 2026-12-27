@@ -1,3 +1,4 @@
+import { Gavel } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { api, ApiError, type TakeoverDecisionResult, type TakeoverOutcome } from "../api";
 import { DecidingAs } from "./DecidingAs";
@@ -51,7 +52,7 @@ function TakeoverFields({ accountId, clusterSize, onDecided }: Props) {
   const others = clusterSize - 1;
   return (
     <form className="card" onSubmit={submit} aria-labelledby="takeover-decision-heading">
-      <h2 id="takeover-decision-heading">Takeover decision</h2>
+      <h2 id="takeover-decision-heading"><Gavel />Takeover decision</h2>
       <p className="muted">
         Confirming steps up this account only: the customer must re-verify before their next login or payment.
         {others > 0 && ` The ${others} other account(s) in its cluster are not affected.`} Choose “Not a takeover”

@@ -1,4 +1,4 @@
-# Analyst page
+# Ringlink analyst workspace
 
 A browser page for fraud analysts: see which linked clusters need review, why
 their accounts are linked, and record a decision. React 19, TypeScript and
@@ -72,12 +72,22 @@ needs no CORS setup. Set `API_TARGET` to point it elsewhere.
 | `#/accounts/<id>` | **Account:** its own action and why, its takeover score and signals in plain words, recent logins (time, device, place, result) with each signal named next to the login that showed it, its contact details (masked; an analyst can show them, and the history records it), the takeover decision form, and the account's history. Account IDs on the cluster page link here |
 | `#/proposals/<id>` | **Merge proposal:** the accounts on each side, the new account and rule that link them, and Merge clusters / Keep apart |
 
-Choose **All queues** or focus on one type of review. Linked clusters have
-server-side search by cluster or member ID and pages of ten, sorted by size or
+Each queue card shows the number of results seen so far. A plus sign marks
+a lower bound when the list reaches its limit or another page is available.
+Select a card to focus on that queue or choose **All queues** to restore the full view.
+The theme switch saves only the display preference in local storage.
+
+Linked clusters have server-side search by cluster or member ID and pages of ten, sorted by size or
 confidence. The other three lists still show up to 100 results each. Returning
 from a case restores the filters until sign-out or a page reload. In a cluster
 with more than two members, filter links by account to trace its evidence.
-The decision still applies to the entire cluster.
+For three to eight members with complete evidence, select an account in the
+map to apply the same filter. Select it again to clear the filter. Dashed lines
+indicate weak evidence. The decision still applies to the entire cluster.
+
+**Flagged only** shows logins associated with a takeover signal. **Hide details**
+masks contact details again without leaving the account. On narrow screens,
+**Jump to decision** goes directly to the decision area.
 
 Design choices:
 - **Customer details stay masked.** The service masks every email and IP. On the

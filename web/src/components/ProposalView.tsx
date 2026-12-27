@@ -1,3 +1,5 @@
+import { CaseError, CaseNav } from "./CaseHeader";
+import { GitMerge, UsersRound, Gavel } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { api, ApiError, type MergeAcceptResult, type MergeProposal } from "../api";
 import { dateTime, percent, ruleLabel } from "../labels";
@@ -38,16 +40,7 @@ export function ProposalView({ proposalId }: { proposalId: string }) {
   }, [load]);
 
   if (state.status === "loading") return <p role="status">Loading merge proposal…</p>;
-  if (state.status === "error") {
-    return (
-      <section>
-        <p role="alert" className="error">
-          {state.message}
-        </p>
-        <a href="#/">Back to the review queue</a>
-      </section>
-    );
-  }
+  if (state.status === "error") return <CaseError message={state.message} />;
 
   const { proposal } = state;
   const a = clusterName(proposal.current_cluster_a);
@@ -55,10 +48,8 @@ export function ProposalView({ proposalId }: { proposalId: string }) {
   const alreadyOne = proposal.current_cluster_a !== null && proposal.current_cluster_a === proposal.current_cluster_b;
 
   return (
-    <section aria-labelledby="proposal-heading">
-      <a href="#/" className="back">
-        ← Review queue
-      </a>
+    <section className="case proposals" aria-labelledby="proposal-heading">
+      <CaseNav />
       <div className="section-head">
         <h1 id="proposal-heading">
           Merge {a} and {b}?
@@ -75,10 +66,15 @@ export function ProposalView({ proposalId }: { proposalId: string }) {
 
       <div className="grid">
         <div className="pair">
+          <div className="bridge">
+            <span><UsersRound />{a}</span>
+            <strong><GitMerge />{percent(proposal.score)} match</strong>
+            <span><UsersRound />{b}</span>
+          </div>
           <Side title={`Side A: cluster ${a}`} clusterId={proposal.current_cluster_a} accounts={proposal.account_ids_a} trigger={proposal.trigger_account_id} />
           <Side title={`Side B: cluster ${b}`} clusterId={proposal.current_cluster_b} accounts={proposal.account_ids_b} trigger={proposal.trigger_account_id} />
         </div>
-        <div className="side">
+        <div className="side" id="case-actions" tabIndex={-1}>
           {merge && (
             <div className="card" role="status" data-testid="merge-result">
               <h2>{merge.merged ? "Clusters merged" : "Already one cluster"}</h2>
@@ -133,7 +129,7 @@ function Side({ title, clusterId, accounts, trigger }: { title: string; clusterI
       <ul className="accounts" aria-label={`${title} accounts`}>
         {accounts.map((id) => (
           <li key={id}>
-            <code>{id}</code>
+            <a href={`#/accounts/${encodeURIComponent(id)}`}><code>{id}</code></a>
             {id === trigger && <span className="muted small"> (new account)</span>}
           </li>
         ))}
@@ -193,7 +189,7 @@ function ProposalFields({ proposalId, onAccepted, onRejected }: FormProps) {
 
   return (
     <form className="card" onSubmit={submit} aria-labelledby="proposal-decision-heading">
-      <h2 id="proposal-decision-heading">Decision</h2>
+      <h2 id="proposal-decision-heading"><Gavel />Decision</h2>
       <p className="muted">Merging puts every account on both sides in one cluster. It cannot be undone here.</p>
       <DecidingAs />
       <label htmlFor="proposal-note">Note (optional)</label>

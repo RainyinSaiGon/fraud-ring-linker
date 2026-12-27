@@ -15,6 +15,9 @@
     "check:build": "node scripts/check-build.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "6.0.0",
+    "@fontsource-variable/space-grotesk": "6.0.0",
+    "lucide-react": "1.96.0",
     "oidc-client-ts": "3.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

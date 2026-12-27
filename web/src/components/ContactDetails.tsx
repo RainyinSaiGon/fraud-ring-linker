@@ -1,3 +1,4 @@
+import { ContactRound } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { api, ApiError, type RevealResult } from "../api";
 import { canDecide } from "../auth";
@@ -38,7 +39,7 @@ export function ContactDetails({ accountId, email, ip, onRevealed }: Props) {
 
   return (
     <div className="card" aria-labelledby="contact-heading">
-      <h2 id="contact-heading">Contact details</h2>
+      <h2 id="contact-heading"><ContactRound />Contact details</h2>
       <dl className="facts compact">
         <div>
           <dt>Email</dt>
@@ -50,9 +51,12 @@ export function ContactDetails({ accountId, email, ip, onRevealed }: Props) {
         </div>
       </dl>
       {revealed ? (
-        <p className="muted small" role="status">
-          Shown to you and recorded in the history.
-        </p>
+        <>
+          <p className="muted small" role="status">Shown to you and recorded in the history.</p>
+          <button type="button" className="link-button" onClick={() => { setRevealed(null); setReason(""); }}>
+            Hide details
+          </button>
+        </>
       ) : canReveal ? (
         <form onSubmit={reveal}>
           <p className="muted small">Masked. Showing the full details is recorded in the history.</p>

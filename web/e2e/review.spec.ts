@@ -71,9 +71,15 @@ test("on mobile an analyst finds a member and returns to the same filtered queue
   await expect(link).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await link.click();
-  await page.getByLabel("Filter links by account").selectOption(member);
+  await page.getByRole("button", { name: "Switch to light mode" }).click();
+  await page.getByRole("button", { name: `Filter links for ${member}` }).click();
+  await expect(page.getByLabel("Filter links by account")).toHaveValue(member);
   await expect(page.getByText("2 of 2 links")).toBeVisible();
+  await page.getByRole("button", { name: "Jump to decision" }).click();
+  await expect(page.getByRole("button", { name: "Confirm fraud" })).toBeInViewport();
+  await expect(page.getByText("Applies to all 3 accounts in this cluster.")).toBeVisible();
   await page.getByRole("link", { name: "← Review queue" }).click();
+  await expect(page.getByRole("button", { name: "Switch to dark mode" })).toBeVisible();
   await expect(search).toHaveValue(member);
   await expect(page.getByLabel("Sort clusters")).toHaveValue("CONFIDENCE");
   await expect(link).toBeVisible();

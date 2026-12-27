@@ -142,6 +142,24 @@ describe("cluster page", () => {
     expect(screen.getByTestId("reason")).toHaveTextContent("not reviewed yet");
   });
 
+  it("keeps the map and account selector in sync without narrowing a decision", async () => {
+    const links = ["left", "right"].map((id) => ({
+      ...clusterDetail().links[0]!, account_a: "hub", account_b: id,
+    }));
+    mockFetch(routesFor(clusterDetail({ size: 3, account_ids: ["hub", "left", "right"], links })));
+    window.location.hash = "#/clusters/c7";
+    render(<App />);
+    const left = await screen.findByRole("button", { name: "Filter links for left" });
+    await userEvent.click(left);
+    expect(screen.getByLabelText("Filter links by account")).toHaveValue("left");
+    expect(screen.getByText("1 of 1 link")).toBeVisible();
+    expect(screen.getByText("Applies to all 3 accounts in this cluster.")).toBeVisible();
+    await userEvent.click(left);
+    expect(screen.getByText("2 of 2 links")).toBeVisible();
+    await userEvent.selectOptions(screen.getByLabelText("Filter links by account"), "left");
+    expect(left).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("limits long evidence lists and filters links without changing decision scope", async () => {
     const accounts = Array.from({ length: 12 }, (_, i) => `acc_${i}`);
     const links = accounts.slice(1).map((id) => ({
@@ -151,6 +169,7 @@ describe("cluster page", () => {
     window.location.hash = "#/clusters/c7";
     render(<App />);
     expect(await screen.findByText("10 of 11 links")).toBeVisible();
+    expect(screen.queryByRole("button", { name: /Filter links for/ })).toBeNull();
     await userEvent.click(screen.getByText("Show more links"));
     expect(screen.getByText("11 of 11 links")).toBeVisible();
     await userEvent.selectOptions(screen.getByLabelText("Filter links by account"), "acc_5");

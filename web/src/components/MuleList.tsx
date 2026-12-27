@@ -1,39 +1,13 @@
-import { useEffect, useState } from "react";
-import { api, ApiError, type MuleSummary } from "../api";
-import { dateTime, percent } from "../labels";
+import { ArrowRightLeft } from "lucide-react";
+import type { MuleSummary } from "../api";
+import type { QueueState } from "./useQueue";
+import { Meter } from "./QueueVisuals";
+import { dateTime } from "../labels";
 
-type State =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; mules: MuleSummary[] };
-
-/**
- * Accounts whose money movement looks like a mule's and that no analyst has
- * decided on since. Many are single accounts, so they would never appear in
- * the cluster queue, which lists clusters of two or more.
- *
- * Loaded on its own, so a failure here never hides the cluster queue.
- */
-export function MuleList({ reloadToken }: { reloadToken: number }) {
-  const [state, setState] = useState<State>({ status: "loading" });
-
-  useEffect(() => {
-    let current = true;
-    setState({ status: "loading" });
-    api.mules().then(
-      (mules) => current && setState({ status: "ready", mules }),
-      (error: unknown) =>
-        current &&
-        setState({ status: "error", message: error instanceof ApiError ? error.message : "Something went wrong." }),
-    );
-    return () => {
-      current = false;
-    };
-  }, [reloadToken]);
-
+export function MuleList({ state }: { state: QueueState<MuleSummary> }) {
   return (
-    <section aria-labelledby="mules-heading" className="queue-panel">
-      <h2 id="mules-heading">Possible mules</h2>
+    <section aria-labelledby="mules-heading" className="queue-panel mules">
+      <h2 id="mules-heading"><ArrowRightLeft />Possible mules</h2>
       <p className="muted">Look for unrelated payers and money moving straight out of an account.</p>
       {state.status === "loading" && <p role="status">Loading possible mules…</p>}
       {state.status === "error" && (
@@ -41,8 +15,8 @@ export function MuleList({ reloadToken }: { reloadToken: number }) {
           Possible mules could not be loaded: {state.message}
         </p>
       )}
-      {state.status === "ready" && state.mules.length === 0 && <p className="empty">No possible mules waiting.</p>}
-      {state.status === "ready" && state.mules.length > 0 && (
+      {state.status === "ready" && state.rows.length === 0 && <p className="empty">No possible mules waiting.</p>}
+      {state.status === "ready" && state.rows.length > 0 && (
         <div className="table-wrap">
           <table>
             <caption className="visually-hidden">Possible mules waiting for review</caption>
@@ -58,12 +32,12 @@ export function MuleList({ reloadToken }: { reloadToken: number }) {
               </tr>
             </thead>
             <tbody>
-              {state.mules.map((mule) => (
+              {state.rows.map((mule) => (
                 <tr key={mule.account_id}>
                   <td data-label="Account" className="nowrap">
                     <code>{mule.account_id}</code>
                   </td>
-                  <td data-label="Mule score" className="num">{percent(mule.mule_score)}</td>
+                  <td data-label="Mule score" className="num"><Meter score={mule.mule_score} /></td>
                   <td data-label="Signals">{mule.mule_reasons.map((reason) => reason.description).join(", ")}</td>
                   <td data-label="Flagged">{mule.flagged_at ? dateTime(mule.flagged_at) : "Just now"}</td>
                   <td data-label="Cluster">

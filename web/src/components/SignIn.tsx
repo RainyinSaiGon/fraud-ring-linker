@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { ArrowRight, Activity, RotateCcw } from "lucide-react";
+import { RingArt } from "./RingArt";
 import { signIn } from "../auth";
 import { oidcConfigured, startSignIn } from "../oidc";
 import { PasteToken } from "./PasteToken";
@@ -21,46 +23,43 @@ export function SignIn({ notice }: { notice?: string }) {
 
   return (
     <div className="entry">
-      <div className="intro">
-        <img src="/connections.svg" alt="" />
-        <div>
-          <strong>Investigate linked accounts</strong>
-          <p>Trace shared devices, sign-ins and payments to decide which accounts need action.</p>
-        </div>
-      </div>
-      {import.meta.env.DEV && import.meta.env.VITE_SYNTHETIC_DEMO ? (
-        <DemoSignIn />
-      ) : (
-        <section className="sign-in" aria-labelledby="sign-in-title">
-          <h1 id="sign-in-title">Sign in</h1>
-          {notice && <p role="status">{notice}</p>}
-          {oidcConfigured ? (
-            <>
-              <p className="muted">You'll sign in with your organisation's account, then come back here.</p>
-              {error && (
+      <RingArt />
+      <div className="entry-copy">
+        <span className="eyebrow"><Activity />Analyst workspace</span>
+        {import.meta.env.DEV && import.meta.env.VITE_SYNTHETIC_DEMO ? (
+          <DemoSignIn notice={notice} />
+        ) : (
+          <section className="sign-in" aria-labelledby="sign-in-title">
+            <h1 id="sign-in-title">Sign in</h1>
+            {notice && <p role="status">{notice}</p>}
+            {oidcConfigured ? (
+              <>
+                <p className="muted">You'll sign in with your organisation's account, then come back here.</p>
+                {error && (
+                  <p role="alert" className="error">
+                    {error}
+                  </p>
+                )}
+                <button type="button" className="button primary" disabled={pending} onClick={() => void go()}>
+                  {pending ? "Opening sign-in…" : "Sign in through your identity provider"}
+                </button>
+              </>
+            ) : (
+              !import.meta.env.DEV && (
                 <p role="alert" className="error">
-                  {error}
+                  Sign-in isn't set up for this build. Build it with VITE_OIDC_ISSUER and VITE_OIDC_CLIENT_ID.
                 </p>
-              )}
-              <button type="button" className="button primary" disabled={pending} onClick={() => void go()}>
-                {pending ? "Opening sign-in…" : "Sign in through your identity provider"}
-              </button>
-            </>
-          ) : (
-            !import.meta.env.DEV && (
-              <p role="alert" className="error">
-                Sign-in isn't set up for this build. Build it with VITE_OIDC_ISSUER and VITE_OIDC_CLIENT_ID.
-              </p>
-            )
-          )}
-          {import.meta.env.DEV && <PasteToken />}
-        </section>
-      )}
+              )
+            )}
+            {import.meta.env.DEV && <PasteToken />}
+          </section>
+        )}
+      </div>
     </div>
   );
 }
 
-function DemoSignIn() {
+function DemoSignIn({ notice }: { notice?: string }) {
   const [error, setError] = useState(false);
   const [pending, setPending] = useState(false);
 
@@ -79,12 +78,14 @@ function DemoSignIn() {
 
   return (
     <section className="sign-in">
-      <h1>Analyst demo</h1>
-      <p className="muted">Explore simulated fraud alerts and record decisions as a demo analyst. Restarting the demo resets all cases.</p>
+      <h1>Fraud ring<br/><em>review.</em></h1>
+      <p className="lead">Follow the connections between accounts, investigate suspicious activity and decide which cases need action.</p>
+      {notice && <p role="status">{notice}</p>}
       {error && <p className="error" role="alert">Could not start a demo session. Try again.</p>}
       <button type="button" className="button primary" disabled={pending} onClick={() => void open()}>
-        {pending ? "Opening…" : "Open demo queue"}
+        {pending ? "Opening…" : "Open demo queue"} <ArrowRight />
       </button>
+      <p className="demo-note"><RotateCcw/> Cases reset when the demo restarts.</p>
     </section>
   );
 }

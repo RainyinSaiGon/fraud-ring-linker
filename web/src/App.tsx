@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { FlaskConical, LogOut, Moon, Sun } from "lucide-react";
 import { currentSession, onSessionChange, signOut, signOutReason, type Session } from "./auth";
 import { signOutEverywhere } from "./oidc";
 import { AccountView } from "./components/AccountView";
@@ -49,39 +50,61 @@ export function App({ signInError }: { signInError?: string | null } = {}) {
   }, [session]);
 
   useEffect(() => {
-    const onChange = () => setHash(window.location.hash);
+    const onChange = () => {
+      setHash(window.location.hash);
+      document.querySelector("header")?.scrollIntoView?.();
+    };
     window.addEventListener("hashchange", onChange);
     return () => window.removeEventListener("hashchange", onChange);
   }, []);
 
+  const [light, setLight] = useState(() => {
+    try { return localStorage.getItem("ringlink.theme") === "light"; }
+    catch { return false; }
+  });
+
+  function toggleTheme() {
+    setLight(!light);
+    try { localStorage.setItem("ringlink.theme", light ? "dark" : "light"); }
+    catch { /* The theme also works without persistent browser storage. */ }
+  }
+
   const route = parseRoute(hash);
+  const themeLabel = light ? "Switch to dark mode" : "Switch to light mode";
   return (
-    <>
+    <div className={`app ${session ? "workspace" : "welcome"} ${light ? "light" : ""}`}>
       <header className="topbar">
-        <a href="#/" className="brand">
-          <img src="/mark.svg" width="34" height="34" alt="" />
-          Fraud ring review
-        </a>
-        <span className="synthetic">Synthetic data only</span>
-        {session && (
-          <span className="session small">
-            Signed in as <strong>{session.name}</strong>
-            {session.roles.length > 0 && (
-              <span className="muted"> ({session.roles.map((r) => ROLE_NAMES[r] ?? r).join(", ")})</span>
-            )}
-            <button type="button" className="link-button" onClick={() => void signOutEverywhere()}>
-              Sign out
-            </button>
-          </span>
-        )}
+        <div className="shell bar-inner">
+          <a href="#/" className="brand" aria-label="Ringlink home">
+            <img src="/mark.svg" width="37" height="37" alt="" />Ringlink
+          </a>
+          <span className="synthetic"><FlaskConical />Synthetic data only</span>
+          <button type="button" className="icon-button" aria-label={themeLabel} title={themeLabel} onClick={toggleTheme}>
+            {light ? <Moon/> : <Sun/>}
+          </button>
+          {session && (
+            <div className="identity">
+              <span className="avatar" aria-hidden="true">{session.name.slice(0, 1).toUpperCase()}</span>
+              <span className="session">
+                Signed in as <strong>{session.name}</strong>
+                {session.roles.length > 0 && (
+                  <span className="role"> ({session.roles.map((r) => ROLE_NAMES[r] ?? r).join(", ")})</span>
+                )}
+              </span>
+              <button type="button" className="icon-button" aria-label="Sign out" title="Sign out" onClick={() => void signOutEverywhere()}>
+                <LogOut/>
+              </button>
+            </div>
+          )}
+        </div>
       </header>
-      <main>
+      <main className="shell">
         {!session && <SignIn notice={signOutReason() ?? signInError ?? undefined} />}
         {session && route.page === "cluster" && <ClusterView key={route.clusterId} clusterId={route.clusterId} />}
         {session && route.page === "account" && <AccountView key={route.accountId} accountId={route.accountId} />}
         {session && route.page === "proposal" && <ProposalView key={route.proposalId} proposalId={route.proposalId} />}
         {session && route.page === "queue" && <ReviewQueue filters={queue} onChange={setQueue} />}
       </main>
-    </>
+    </div>
   );
 }

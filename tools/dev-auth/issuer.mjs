@@ -92,14 +92,31 @@ export async function startIssuer({ port, keysDir, accessMinutes = 10, host = "l
       `<label><input type="checkbox" name="roles" value="${role}"${role === "analyst" ? " checked" : ""}> ${role}</label>`,
     ).join(" ");
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Local sign-in</title>
-<meta name="viewport" content="width=device-width, initial-scale=1"></head>
-<body style="font-family: system-ui, sans-serif; max-width: 28rem; margin: 3rem auto; padding: 0 1rem">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box }
+  body { color-scheme: dark; background: #0e1012; color: #f5f6f7; font: 1rem/1.5 system-ui, sans-serif;
+         padding: 1rem; min-height: 100svh; margin: 0; display: grid; place-items: center }
+  main { max-width: 28rem; border-radius: 1rem; padding: clamp(1rem, 5vw, 2rem); background: #17191c; border: 1px solid #34383c }
+  strong { color: #b6f666; font-size: .85rem; letter-spacing: .1em; text-transform: uppercase }
+  h1 { margin: .5rem 0; letter-spacing: -.04em }
+  main > p { color: #afb5bf; margin: .5rem 0 1.5rem }
+  input, button { font: inherit; accent-color: #b6f666 }
+  input[name=username], button { width: 100%; border: 1px solid #34383c; border-radius: .6rem; background: #111316;
+                                 padding: .65rem; margin-top: .4rem }
+  fieldset { margin: 0; padding: .75rem; border-radius: .6rem; border: 1px solid #34383c }
+  fieldset label { display: inline-block; padding: .3rem }
+  button { font-weight: 650; color: #18210d; background: #b6f666; cursor: pointer }
+  button:hover { background: #cbff8b }
+  form p:last-child { margin-bottom: 0 }
+</style></head>
+<body><main><strong>Ringlink / Development</strong>
 <h1>Local sign-in</h1>
 <p>Development identity provider. There are no passwords: never use it for real data.</p>
 <form method="post" action="/authorize">${hidden}
 <p><label>Name <input name="username" required maxlength="128" autocomplete="off"></label></p>
 <fieldset><legend>Roles</legend>${roles}</fieldset>
-<p><button type="submit">Sign in</button></p></form></body></html>`;
+<p><button type="submit">Sign in</button></p></form></main></body></html>`;
   }
 
   const server = createServer(async (req, res) => {
